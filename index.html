@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>FileWise — Duplicate File Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="FileWise dashboard">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h12l7 7v17H7z"/><path d="M19 4v8h7M12 18h9M12 22h9"/></svg></span>
+        <span class="brand-name">file<span>wise</span><small>STORAGE INTELLIGENCE</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><i>▦</i>Dashboard</a>
+        <a class="nav-link" href="#scan" data-page="scan"><i>⌕</i>Scan files</a>
+        <a class="nav-link" href="#duplicates" data-page="duplicates"><i>⧉</i>Duplicate finder</a>
+        <a class="nav-link" href="#hashes" data-page="hashes"><i>⌘</i>Hash analyzer</a>
+        <a class="nav-link" href="#organizer" data-page="organizer"><i>▤</i>File organizer</a>
+        <a class="nav-link" href="#storage" data-page="storage"><i>◔</i>Storage analyzer</a>
+        <a class="nav-link" href="#large" data-page="large"><i>↗</i>Large files</a>
+        <a class="nav-link" href="#cleanup" data-page="cleanup"><i>✳</i>Cleanup center</a>
+        <div class="nav-caption nav-caption-spaced">MORE</div>
+        <a class="nav-link" href="#reports" data-page="reports"><i>▧</i>Reports</a>
+        <a class="nav-link" href="#learning" data-page="learning"><i>◇</i>OS learning corner</a>
+        <a class="nav-link" href="#about" data-page="about"><i>ⓘ</i>About project</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-icon">◈</span><div><strong>Your files stay yours</strong><p>Processed locally in this browser. Nothing is uploaded.</p></div></div>
+        <div class="sidebar-foot">FILEWISE <span>v1.0 · LOCAL MODE</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small-mark">F</span>FileWise</div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="crumb">Dashboard</strong></div>
+        <div class="top-actions"><span class="local-pill"><i></i>Local processing</span><button class="icon-button mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button><button class="avatar" title="FileWise">FW</button></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>LOCAL FILE SCANNER</div><h1>Find duplicates. <span class="gradient-text">Free up space.</span></h1><p class="subtitle">Choose one of three ways to add your own files. Everything is scanned locally on this device.</p></div>
+          <div class="scan-methods">
+            <article class="method-card"><span class="method-icon blue">▤</span><span class="method-step">01 · FILE PICKER</span><h2>Select multiple files</h2><p>Choose PDFs, documents, images, media, archives, or any other files from your computer.</p><button class="button button-primary" id="dashboardBrowseFiles">Select Files <span>→</span></button></article>
+            <article class="method-card"><span class="method-icon purple">▣</span><span class="method-step">02 · FOLDER PICKER</span><h2>Select an entire folder</h2><p>Add a folder at once, including nested files where your browser allows folder access.</p><button class="button button-secondary" id="dashboardBrowseFolder">Select Folder <span>→</span></button></article>
+            <article class="method-card drop-method" id="dashboardDropzone"><span class="method-icon cyan">⇧</span><span class="method-step">03 · DRAG & DROP</span><h2>Drop files or folders</h2><p>Drag files or a folder from Windows File Explorer into this area to add them to your scan.</p><span class="drop-hint">Drop them here <span>·</span> Multiple files supported</span></article>
+          </div>
+          <div class="section-title"><div><h2>Scan overview</h2><p>Live totals from your current scan session</p></div><span class="session-label"><i></i>SESSION DATA</span></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total files scanned</span><span class="stat-icon blue">▤</span></div><strong id="stat-files">0</strong><small>Files successfully hashed</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Storage analyzed</span><span class="stat-icon purple">◉</span></div><strong id="stat-size">0 B</strong><small>Across all scanned files</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Duplicate files</span><span class="stat-icon orange">⧉</span></div><strong id="stat-dupes">0</strong><small>Extra copies in exact-match groups</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Duplicate groups</span><span class="stat-icon purple">◫</span></div><strong id="stat-groups">0</strong><small>Groups with matching SHA-256</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Potential savings</span><span class="stat-icon green">↗</span></div><strong id="stat-savings">0 B</strong><small>Possible if you remove extra copies</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Unique files</span><span class="stat-icon blue">◇</span></div><strong id="stat-unique">0</strong><small>One file per distinct content group</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Storage by file type</h3><p>Analyzed bytes, grouped by category</p></div><span class="chart-badge">LIVE</span></div><div class="chart-wrap"><canvas id="storageChart" aria-label="Storage by file type chart"></canvas><div class="chart-empty" id="storageChartEmpty">Scan files to see your storage breakdown.</div></div><div id="storageLegend" class="chart-legend"></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Duplicates by type</h3><p>Extra copies in each category</p></div><span class="panel-dots">···</span></div><div class="chart-wrap small-chart"><canvas id="duplicateChart" aria-label="Duplicate files by type chart"></canvas><div class="chart-empty" id="duplicateChartEmpty">No duplicate groups yet.</div></div><div id="duplicateLegend" class="chart-legend"></div></article>
+          </div>
+          <div class="dashboard-grid lower-grid"><article class="panel"><div class="panel-heading"><div><h3>Recent activity</h3><p>What FileWise has been doing</p></div><button class="text-button" data-go="reports">View log →</button></div><div id="recentActivity" class="activity-list"></div></article><article class="panel quick-panel"><div class="quick-icon">◈</div><h3>Private by design</h3><p>File contents are read and hashed in this browser. Nothing is uploaded. You decide what to scan.</p><div class="privacy-points"><span>SHA-256</span><span>Local only</span><span>No auto-delete</span></div></article></div>
+        </section>
+
+        <section class="page" id="page-scan">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>LOCAL FILE PROCESSING</div><h1>Scan your files</h1><p class="subtitle">Hash files on this device to find exact content matches. Nothing leaves your browser.</p></div>
+          <div class="scan-layout"><div class="scan-main">
+            <div class="dropzone" id="dropzone"><div class="drop-icon">⇧</div><h2>Drop files or folders from File Explorer</h2><p>or choose one of the two pickers</p><div class="button-row"><button class="button button-primary" id="browseFiles">Select Files</button><button class="button button-secondary" id="browseFolder">Select Folder</button></div><div class="file-support">JPG · PNG · PDF · DOCX · TXT · MP3 · MP4 · ZIP · and any other file format</div></div>
+            <div class="folder-summary" id="folderSummary" hidden></div><div class="scan-queue-head"><div><h2>Files ready to scan <span id="queueCount" class="count-badge">0</span></h2><p>Every eligible file is hashed with SHA-256. Names alone never count as duplicates.</p></div><button class="text-button" id="clearQueue">Clear list</button></div>
+            <div class="queue-list" id="queueList"><div class="empty-state"><span>▤</span><strong>Your queue is empty</strong><p>Add files above to get started.</p></div></div>
+            <div class="scan-actions"><div class="progress-area"><div class="progress-label"><span id="scanStatus">Ready to scan</span><span id="progressText">0%</span></div><div class="progress-track"><span id="progressBar"></span></div></div><div class="button-row"><button class="button button-secondary" id="cancelScan" disabled>Cancel scan</button><button class="button button-primary" id="startScan" disabled>Start SHA-256 scan <span>→</span></button></div></div>
+          </div><aside class="scan-aside"><div class="panel info-panel"><span class="aside-icon">◈</span><h3>Private by design</h3><p>File contents are read and hashed locally using your browser's Web Crypto API.</p><div class="info-divider"></div><div class="info-line"><span>Hash algorithm</span><strong>SHA-256</strong></div><div class="info-line"><span>Maximum file size</span><strong>128 MiB</strong></div><div class="info-line"><span>Network upload</span><strong class="status-safe">None</strong></div></div><div class="notice-card"><strong>Large file safety</strong><p>Web Crypto hashes a file buffer in memory. To prevent excessive memory use, files larger than 128 MiB are not hashed. Remove them or use a smaller file.</p></div><div class="notice-card soft"><strong>Folder access</strong><p>Folder scanning is supported in compatible browsers. Removal permissions are available only for files selected through the folder access picker.</p></div></aside></div>
+        </section>
+
+        <section class="page" id="page-duplicates">
+          <div class="page-heading heading-row"><div><div class="eyebrow"><span class="eyebrow-dot"></span>CONTENT-VERIFIED MATCHES</div><h1>Duplicate finder</h1><p class="subtitle">Only files with matching complete SHA-256 hashes appear as exact duplicates.</p></div><span class="result-count" id="duplicateSummary">0 groups</span></div>
+          <div class="toolbar"><label class="search-field"><span>⌕</span><input id="duplicateSearch" placeholder="Search files or hashes…" aria-label="Search duplicates"></label><select id="duplicateTypeFilter" aria-label="Filter by file type"><option value="">All file types</option></select><select id="duplicateSort" aria-label="Sort duplicates"><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option><option value="name">Name A–Z</option><option value="date">Newest first</option></select></div>
+          <div id="duplicateGroups" class="group-list"></div>
+          <div class="section-title"><div><h2>Similar filenames <span class="count-badge">NAME-ONLY CHECK</span></h2><p>These are suggestions based on names; they are not proof of duplicate content.</p></div></div><div id="similarNames" class="group-list"></div>
+        </section>
+
+        <section class="page" id="page-hashes">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>SHA-256 FINGERPRINTS</div><h1>Hash analyzer</h1><p class="subtitle">Inspect full SHA-256 fingerprints and compare two files byte-for-byte.</p></div>
+          <div class="hash-intro"><div class="hash-orb">⌘</div><div><strong>One fingerprint. One exact file content.</strong><p>SHA-256 produces a 256-bit fingerprint. Matching hashes are a strong indicator of identical content; FileWise also checks file size before grouping.</p></div></div>
+          <div class="panel compare-panel"><div class="panel-heading"><div><h3>Compare two files</h3><p>Pick files from your scan queue or add them for hashing.</p></div></div><div class="compare-controls"><select id="compareA" aria-label="First file"><option value="">Choose first file</option></select><span class="compare-vs">VS</span><select id="compareB" aria-label="Second file"><option value="">Choose second file</option></select><button class="button button-primary" id="compareButton">Compare hashes</button></div><div id="compareResult" class="compare-result" aria-live="polite"></div></div>
+          <div class="section-title"><div><h2>File fingerprints</h2><p>Complete SHA-256 values from the current session</p></div></div><div id="hashList" class="hash-list"></div>
+        </section>
+
+        <section class="page" id="page-organizer">
+          <div class="page-heading heading-row"><div><div class="eyebrow"><span class="eyebrow-dot"></span>A PLACE FOR EVERYTHING</div><h1>File organizer</h1><p class="subtitle">Browse your scanned files in practical file-type categories.</p></div><span class="result-count" id="organizerCount">0 files</span></div>
+          <div class="category-grid" id="categoryTiles"></div><div class="toolbar"><label class="search-field"><span>⌕</span><input id="organizerSearch" placeholder="Search files…" aria-label="Search files"></label><select id="organizerCategory" aria-label="Filter by category"><option value="">All categories</option></select><select id="organizerSort" aria-label="Sort files"><option value="name">Name A–Z</option><option value="size-desc">Largest first</option><option value="type">File type</option><option value="date">Newest first</option></select></div><div class="panel table-panel"><div class="file-table-wrap"><table class="file-table"><thead><tr><th>FILE NAME</th><th>CATEGORY</th><th>FILE TYPE</th><th>SIZE</th><th>STATUS</th><th></th></tr></thead><tbody id="organizerRows"></tbody></table></div><div id="organizerEmpty" class="empty-state"><span>▤</span><strong>No files to organize yet</strong><p>Scan some files and they will appear here, sorted into categories.</p></div></div>
+        </section>
+
+        <section class="page" id="page-storage">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>UNDERSTAND YOUR SPACE</div><h1>Storage analyzer</h1><p class="subtitle">A detailed breakdown calculated from the files you have actually scanned.</p></div>
+          <div class="stats-grid storage-stats"><article class="stat-card"><div class="stat-top"><span>Total analyzed size</span><span class="stat-icon blue">◉</span></div><strong id="storageTotal">0 B</strong><small>All hashed files</small></article><article class="stat-card"><div class="stat-top"><span>Unique file size</span><span class="stat-icon purple">▤</span></div><strong id="storageUnique">0 B</strong><small>One copy per content group</small></article><article class="stat-card"><div class="stat-top"><span>Duplicate overhead</span><span class="stat-icon orange">⧉</span></div><strong id="storageOverhead">0 B</strong><small>Extra exact copies only</small></article><article class="stat-card"><div class="stat-top"><span>Potential savings</span><span class="stat-icon green">↗</span></div><strong id="storageSavings">0 B</strong><small>Not yet freed from disk</small></article></div>
+          <div class="dashboard-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h3>Space by category</h3><p>Bytes represented in each category</p></div></div><div class="chart-wrap"><canvas id="storageDetailChart"></canvas><div class="chart-empty" id="storageDetailEmpty">Run a scan to analyze storage.</div></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h3>File count by category</h3><p>Distribution of scanned files</p></div></div><div class="chart-wrap"><canvas id="countDetailChart"></canvas><div class="chart-empty" id="countDetailEmpty">Run a scan to analyze storage.</div></div></article></div>
+          <div class="dashboard-grid lower-grid"><article class="panel"><div class="panel-heading"><div><h3>Largest files</h3><p>Your biggest scanned items</p></div><button class="text-button" data-go="large">View all →</button></div><div id="storageLargest" class="compact-list"></div></article><article class="panel"><div class="panel-heading"><div><h3>Largest duplicate groups</h3><p>Most reclaimable space per group</p></div><button class="text-button" data-go="duplicates">Review groups →</button></div><div id="storageGroups" class="compact-list"></div></article></div>
+          <div class="disclaimer-strip">Potential savings are an estimate based on duplicate copies' file sizes. They are not space freed. FileWise reports freed space only after a permitted deletion succeeds.</div>
+        </section>
+
+        <section class="page" id="page-large">
+          <div class="page-heading heading-row"><div><div class="eyebrow"><span class="eyebrow-dot"></span>FIND THE BIG ONES</div><h1>Large file finder</h1><p class="subtitle">Your scanned files, ranked by size from largest to smallest.</p></div><span class="result-count" id="largeCount">0 files</span></div><div class="toolbar"><label class="search-field"><span>⌕</span><input id="largeSearch" placeholder="Search files…" aria-label="Search large files"></label><select id="largeCategory" aria-label="Filter by category"><option value="">All categories</option></select><select id="largeSort" aria-label="Sort large files"><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option></select></div><div id="largeList" class="large-list"></div>
+        </section>
+
+        <section class="page" id="page-cleanup">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>YOU STAY IN CONTROL</div><h1>Cleanup center</h1><p class="subtitle">Choose the copy to keep. Review every removal. Confirm explicitly.</p></div>
+          <div class="cleanup-warning"><span>!</span><div><strong>Nothing is ever deleted automatically.</strong><p>Only files obtained through a browser folder-access picker can be removed. Uploaded files cannot be deleted from your device by this app.</p></div></div>
+          <div class="cleanup-toolbar"><div><strong id="cleanupSelectionCount">0 files selected</strong><span id="cleanupSavings" class="cleanup-savings">0 B potential savings</span></div><div class="button-row"><button class="button button-secondary" id="downloadSelectedZip" disabled>↓ Download selected ZIP</button><button class="button button-primary" id="confirmCleanup" disabled>Review cleanup <span>→</span></button></div></div>
+          <div id="cleanupGroups" class="cleanup-groups"></div>
+          <div class="notice-card recovery-note"><strong>Safe alternative & recovery</strong><p>Download selected copies as a ZIP before making changes. Browser file APIs do not provide a reliable temporary recovery area or universal permanent-delete permission, so removal is limited to files from a folder-access scan. Keep a backup before cleanup.</p></div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>YOUR SESSION, DOCUMENTED</div><h1>Reports & activity</h1><p class="subtitle">Generate a report from this session's scan data and review the local activity log.</p></div>
+          <div class="report-hero"><div><span class="banner-kicker">SESSION SUMMARY</span><h2>Your scan. In a shareable report.</h2><p>Includes the scan date, file counts, duplicate groups, estimated savings, and file-type breakdown.</p><button class="button button-light" id="downloadReport">↓ Download PDF report</button></div><div class="report-stat"><strong id="reportFileCount">0</strong><span>FILES SCANNED</span></div><div class="report-stat"><strong id="reportSavings">0 B</strong><span>POTENTIAL SAVINGS</span></div></div>
+          <div class="section-title"><div><h2>Activity log</h2><p>Events recorded locally during this session</p></div><button class="text-button" id="clearActivity">Clear activity</button></div><div class="panel activity-panel"><div id="activityLog" class="activity-list"></div></div>
+          <div class="activity-disclaimer">Activity entries are held in memory for this browser session and are not sent to a server.</div>
+        </section>
+
+        <section class="page" id="page-learning">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>THE SYSTEMS BEHIND YOUR FILES</div><h1>OS learning corner</h1><p class="subtitle">A friendly guide to files, file systems, and how hashing helps us find duplicates.</p></div>
+          <div class="learning-hero"><div><span class="banner-kicker">A LITTLE COMPUTER SCIENCE</span><h2>Same bits. Same fingerprint.</h2><p>FileWise turns file contents into a compact SHA-256 fingerprint, then compares fingerprints to find exact matches.</p></div><div class="hash-flow"><div class="flow-file">FILE<br><small>content</small></div><span>→</span><div class="flow-hash">SHA-256<br><small>hash function</small></div><span>→</span><div class="flow-fingerprint">a4f2…9bc1<br><small>fingerprint</small></div></div></div>
+          <div class="learning-grid">
+            <article class="learn-card"><span class="learn-number">01</span><h3>What is file duplication?</h3><p>A duplicate is another copy of content already stored. Its name or folder can differ even when its bytes are identical.</p></article>
+            <article class="learn-card"><span class="learn-number">02</span><h3>What is file hashing?</h3><p>Hashing maps input data of any length to a fixed-size fingerprint. A tiny content change produces a very different result.</p></article>
+            <article class="learn-card"><span class="learn-number">03</span><h3>What is SHA-256?</h3><p>SHA-256 is a cryptographic hash function in the SHA-2 family. It produces a 256-bit (64 hexadecimal character) digest.</p></article>
+            <article class="learn-card"><span class="learn-number">04</span><h3>How can hashes find duplicates?</h3><p>Files with the same size are candidate matches. FileWise hashes their contents and groups only identical full SHA-256 digests.</p></article>
+            <article class="learn-card"><span class="learn-number">05</span><h3>What is a file system?</h3><p>A file system is the operating system's method for naming, organizing, storing, and retrieving files on a storage device.</p></article>
+            <article class="learn-card"><span class="learn-number">06</span><h3>How does an OS manage files?</h3><p>The OS tracks file metadata and storage locations, and provides programs with controlled operations to read, write, and organize files.</p></article>
+            <article class="learn-card"><span class="learn-number">07</span><h3>How does deleting free storage?</h3><p>Deletion usually removes a directory entry and marks storage as reusable. Recycle bins, snapshots, and solid-state drives can affect when space is reclaimed.</p></article>
+            <article class="learn-card"><span class="learn-number">08</span><h3>Why remove duplicates?</h3><p>Removing redundant copies can reduce clutter and, when deletion succeeds, make storage available for other data.</p></article>
+            <article class="learn-card"><span class="learn-number">09</span><h3>Why keep one original?</h3><p>Keep a known-good copy in a location you trust. Before cleanup, review the group and preserve a separate backup for important files.</p></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-about">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>OPERATING SYSTEMS ACADEMIC PROJECT</div><h1>About FileWise</h1><p class="subtitle">Duplicate File Finder and Organizer: Uses Hashing to Free Up Storage.</p></div>
+          <div class="about-card"><div class="about-mark">FW</div><div><span class="banner-kicker">FILEWISE</span><h2>Find Duplicates. Organize Files. Free Up Space.</h2><p>FileWise is a client-side file management learning project. It uses the Browser File API and Web Crypto API to calculate SHA-256 fingerprints locally, group exact content matches, and estimate potential storage savings.</p><p>No backend or database is used. Scanned file contents remain on your device. Optional charting, ZIP, and PDF libraries are loaded from their public CDNs when the page is opened online.</p><div class="about-tags"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Web Crypto API</span><span>Browser File API</span><span>File System Access API</span></div></div></div>
+          <div class="section-title"><div><h2>Important limitations</h2><p>Know what the browser can and cannot do</p></div></div><div class="limitation-grid"><div class="panel"><h3>Hash size limit</h3><p>Web Crypto's digest API requires an in-memory buffer. FileWise skips files larger than 128 MiB to avoid unsafe memory use.</p></div><div class="panel"><h3>Deletion permissions</h3><p>Direct deletion is limited to files selected through a supported folder-access picker, after explicit confirmation and a granted write permission.</p></div><div class="panel"><h3>Space estimates</h3><p>Potential savings are calculated from extra copies. Actual reclaimed disk space can differ due to filesystem behavior, recycle bins, and storage hardware.</p></div></div>
+        </section>
+
+        <footer class="footer"><span>FileWise <span class="footer-dot">·</span> Find Duplicates. Organize Files. Free Up Space.</span><span>All file processing happens locally</span></footer>
+      </div>
+    </main>
+  </div>
+  <input id="fileInput" type="file" multiple hidden aria-label="Select multiple files">
+  <input id="folderInput" type="file" multiple webkitdirectory directory hidden aria-label="Select an entire folder">
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <dialog id="previewDialog" class="preview-dialog"><div class="dialog-head"><div><span class="banner-kicker">FILE PREVIEW</span><h2 id="previewTitle">Preview</h2></div><button class="icon-button" id="closePreview" aria-label="Close preview">×</button></div><div id="previewMeta" class="preview-meta"></div><div id="previewBody" class="preview-body"></div></dialog>
+  <dialog id="cleanupDialog" class="confirm-dialog"><div class="dialog-head"><div><span class="banner-kicker">CONFIRM CLEANUP</span><h2>Review before deleting</h2></div><button class="icon-button" id="closeCleanup" aria-label="Close dialog">×</button></div><div id="cleanupDialogBody"></div><div class="dialog-actions"><button class="button button-secondary" id="cancelCleanupDialog">Cancel</button><button class="button button-danger" id="doCleanup">Confirm and delete</button></div></dialog>
+</body>
+</html>
